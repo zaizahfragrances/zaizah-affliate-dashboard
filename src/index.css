@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root { height: 100vh; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #B8892B; border-radius: 4px; }
+
+/* Progress bar */
+.progress-bar-fill {
+  background: linear-gradient(90deg, #B8892B, #D4A843);
+}
+
+/* Sidebar transition */
+.sidebar-transition { transition: width 200ms ease; }
+
+/* Table row hover */
+.table-row-hover:hover { background: rgba(184,137,43,0.06); }
+
+/* Gold gradient text */
+.gold-text {
+  background: linear-gradient(135deg, #B8892B, #D4A843);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Card hover */
+.card-hover { transition: box-shadow 200ms ease, transform 200ms ease; }
+.card-hover:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.12); transform: translateY(-1px); }
+
+/* Fade in */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 200ms ease forwards; }
+
+/* Toast slide */
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.toast-slide { animation: slideIn 300ms ease forwards; }
