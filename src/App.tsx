@@ -68,7 +68,10 @@ function PageRenderer() {
 type AuthPage = 'login' | 'register';
 
 function AuthScreen() {
-  const [authPage, setAuthPage] = useState<AuthPage>('login');
+  const [authPage, setAuthPage] = useState<AuthPage>(() => {
+    if (typeof window === 'undefined') return 'login';
+    return new URLSearchParams(window.location.search).get('view') === 'register' ? 'register' : 'login';
+  });
   if (authPage === 'register') return <Register onLogin={() => setAuthPage('login')} />;
   return <Login onRegister={() => setAuthPage('register')} />;
 }
