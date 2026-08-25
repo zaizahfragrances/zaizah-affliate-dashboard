@@ -26,6 +26,7 @@ interface TierConfig {
   maintenanceMin: number;
   promotionBonus: number;
   recruiterBonusRate: number;
+  prestigePrivilegeRate: number;
 }
 
 export default function CareerPath() {
@@ -149,6 +150,7 @@ export default function CareerPath() {
                   `${(tier.recruiterBonusRate * 100).toFixed(0)}% recruiter bonus`,
                   `MT ${tier.promotionBonus.toLocaleString()} promotion bonus`,
                   `MT ${tier.maintenanceMin.toLocaleString()} monthly maintenance`,
+                  `${(tier.prestigePrivilegeRate * 100).toFixed(0)}% prestige privilege`,
                 ].map(p => (
                   <span key={p} style={{ fontSize: 11, padding: '4px 10px', borderRadius: 8, background: isDark ? '#0d1c38' : '#faf8f4', color: muted }}>{p}</span>
                 ))}
