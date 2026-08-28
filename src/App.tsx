@@ -12,6 +12,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import AccountStatusScreen from './pages/AccountStatusScreen';
 import MagicLoginScreen from './pages/MagicLoginScreen';
+import ResetPasswordScreen from './pages/ResetPasswordScreen';
 import Overview from './pages/Overview';
 import GettingStarted from './pages/GettingStarted';
 import ReferralTools from './pages/ReferralTools';
@@ -79,8 +80,14 @@ function AuthScreen() {
 export default function App() {
   const { user, loading } = useAuth();
   const { isDark, toast, currentPage } = useApp();
+  const [resetToken, setResetToken] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    if (window.location.pathname !== '/reset-password') return null;
+    return new URLSearchParams(window.location.search).get('token');
+  });
   const [magicToken, setMagicToken] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
+    if (window.location.pathname === '/reset-password') return null;
     return new URLSearchParams(window.location.search).get('token');
   });
 
@@ -94,6 +101,21 @@ export default function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  if (resetToken) {
+    return (
+      <>
+        <ResetPasswordScreen
+          token={resetToken}
+          onDone={() => {
+            window.history.replaceState({}, '', '/login');
+            setResetToken(null);
+          }}
+        />
+        {toast && <Toast />}
+      </>
+    );
+  }
 
   if (magicToken && !user) {
     return (

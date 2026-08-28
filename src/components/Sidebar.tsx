@@ -107,7 +107,7 @@ export default function Sidebar() {
           {(sidebarOpen || isMobile) && (
             <div style={{ overflow: 'hidden' }}>
               <div style={{ color: '#fff', fontWeight: 700, fontSize: 15, lineHeight: 1.2, whiteSpace: 'nowrap' }}>Zaizah</div>
-              <div style={{ color: `${GOLD}88`, fontSize: 10, whiteSpace: 'nowrap' }}>Affiliate Portal</div>
+              <div style={{ color: `${GOLD}88`, fontSize: 10, whiteSpace: 'nowrap' }}>Zaizah Prestige Club</div>
             </div>
           )}
         </div>

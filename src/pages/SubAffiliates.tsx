@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { affiliateApi } from '../api';
 import { useApp } from '../context/AppContext';
-import { Users, Loader2 } from 'lucide-react';
+import { Users, Loader2, UserPlus, X } from 'lucide-react';
 import ScrollTable from '../components/ScrollTable';
 import { useIsMobile } from '../hooks/useIsMobile';
 
@@ -16,9 +16,10 @@ const TIER_LABELS: Record<string, string> = {
 };
 
 export default function SubAffiliates() {
-  const { isDark } = useApp();
+  const { isDark, showToast } = useApp();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
   const isMobile = useIsMobile();
 
   const bg = isDark ? '#0b1525' : '#f0ebe0';
@@ -28,21 +29,32 @@ export default function SubAffiliates() {
   const muted = isDark ? '#6a8fbc' : '#7a8899';
   const shadow = isDark ? 'none' : '0 1px 4px rgba(0,0,0,0.06)';
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
     affiliateApi.getSubAffiliates()
       .then(setData)
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(load, []);
 
   const subs: any[] = Array.isArray(data) ? data : (data?.data ?? []);
   const activeCount = subs.filter((s: any) => s.status === 'ACTIVE').length;
 
   return (
     <div style={{ background: bg, minHeight: '100%', padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ color: text, fontSize: 22, fontWeight: 800, margin: 0 }}>Sub-Affiliates</h1>
-        <p style={{ color: muted, fontSize: 13, marginTop: 4 }}>People who signed up using your referral link</p>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <div>
+          <h1 style={{ color: text, fontSize: 22, fontWeight: 800, margin: 0 }}>Sub-Affiliates</h1>
+          <p style={{ color: muted, fontSize: 13, marginTop: 4 }}>People who signed up using your referral link, or that you've added directly</p>
+        </div>
+        <button
+          onClick={() => setModalOpen(true)}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, background: GOLD, color: '#fff', border: 'none', borderRadius: 10, padding: '10px 16px', fontSize: 13, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}
+        >
+          <UserPlus size={16} /> Add Sub-Affiliate
+        </button>
       </div>
 
       {/* Stats */}
@@ -99,6 +111,101 @@ export default function SubAffiliates() {
           </table>
           </ScrollTable>
         )}
+      </div>
+
+      {modalOpen && (
+        <InviteModal
+          isDark={isDark}
+          onClose={() => setModalOpen(false)}
+          onInvited={() => { setModalOpen(false); load(); }}
+          showToast={showToast}
+        />
+      )}
+    </div>
+  );
+}
+
+function InviteModal({ isDark, onClose, onInvited, showToast }: {
+  isDark: boolean;
+  onClose: () => void;
+  onInvited: () => void;
+  showToast: (msg: string, type?: 'success' | 'error' | 'info') => void;
+}) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const card = isDark ? '#0f2041' : '#fff';
+  const border = isDark ? 'rgba(255,255,255,0.1)' : '#e8e2d6';
+  const text = isDark ? '#f0f6ff' : NAVY;
+  const muted = isDark ? '#6a8fbc' : '#7a8899';
+  const inputBg = isDark ? '#0b1525' : '#faf8f4';
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError('');
+    try {
+      await affiliateApi.inviteSubAffiliate({ name, email, phone: phone || undefined });
+      showToast(`Invite sent to ${email}`, 'success');
+      onInvited();
+    } catch (err: any) {
+      const msg = err.response?.data?.message;
+      setError(Array.isArray(msg) ? msg.join(', ') : msg ?? 'Failed to add sub-affiliate. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div
+      onClick={onClose}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16 }}
+    >
+      <div
+        onClick={e => e.stopPropagation()}
+        style={{ background: card, borderRadius: 16, border: `1px solid ${border}`, width: '100%', maxWidth: 420, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <h2 style={{ color: text, fontSize: 17, fontWeight: 800, margin: 0 }}>Add Sub-Affiliate</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: muted, padding: 4 }}>
+            <X size={18} />
+          </button>
+        </div>
+        <p style={{ color: muted, fontSize: 12.5, margin: 0, lineHeight: 1.5 }}>
+          They'll get an email to set their own password and start earning under your network.
+        </p>
+
+        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div>
+            <label style={{ fontSize: 12, fontWeight: 600, color: muted, display: 'block', marginBottom: 4 }}>Full Name</label>
+            <input required value={name} onChange={e => setName(e.target.value)}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text, fontSize: 14 }} />
+          </div>
+          <div>
+            <label style={{ fontSize: 12, fontWeight: 600, color: muted, display: 'block', marginBottom: 4 }}>Email Address</label>
+            <input required type="email" value={email} onChange={e => setEmail(e.target.value)}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text, fontSize: 14 }} />
+          </div>
+          <div>
+            <label style={{ fontSize: 12, fontWeight: 600, color: muted, display: 'block', marginBottom: 4 }}>Phone (optional)</label>
+            <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+258 84 000 0000"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 10, border: `1px solid ${border}`, background: inputBg, color: text, fontSize: 14 }} />
+          </div>
+
+          {error && (
+            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 10, padding: '10px 12px', color: '#dc2626', fontSize: 12.5 }}>
+              {error}
+            </div>
+          )}
+
+          <button type="submit" disabled={submitting}
+            style={{ width: '100%', padding: '12px', borderRadius: 10, border: 'none', background: GOLD, color: '#fff', fontSize: 14, fontWeight: 700, cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            {submitting ? <Loader2 size={16} className="animate-spin" /> : 'Send Invite'}
+          </button>
+        </form>
       </div>
     </div>
   );

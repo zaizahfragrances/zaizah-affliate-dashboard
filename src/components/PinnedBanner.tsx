@@ -11,7 +11,10 @@ export default function PinnedBanner() {
   const [copied, setCopied] = useState(false);
 
   const code = user?.affiliate?.referralCode ?? '';
-  const link = user?.affiliate?.referralLink ?? refSlug(code);
+  // refSlug() always builds against the real /ref/:code route + current STORE_URL —
+  // preferred over the stored referralLink, which can go stale for affiliates who
+  // registered before a domain/route change.
+  const link = refSlug(code);
 
   function copy() {
     navigator.clipboard.writeText(link);

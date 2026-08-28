@@ -1,6 +1,7 @@
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/auth';
+import { publicApi } from '../api';
 import { Eye, EyeOff, Loader2, ArrowRight, Check, Mail, KeyRound, CheckCircle2 } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
 
@@ -17,7 +18,16 @@ export default function Login({ onRegister }: { onRegister: () => void }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [magicSent, setMagicSent] = useState(false);
+  const [registrationOpen, setRegistrationOpen] = useState(true);
   const isMobile = useIsMobile();
+
+  useEffect(() => {
+    // Default to "open" so a slow/failed check never blocks a legitimate
+    // applicant — only disable the CTA once the backend explicitly confirms closed.
+    publicApi.getRegistrationStatus()
+      .then(({ open }) => setRegistrationOpen(open))
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -89,7 +99,7 @@ export default function Login({ onRegister }: { onRegister: () => void }) {
           </div>
           <div>
             <div style={{ color: '#fff', fontWeight: 700, fontSize: 18, lineHeight: 1.2 }}>Zaizah</div>
-            <div style={{ color: `${GOLD}99`, fontSize: 12 }}>Affiliate Portal</div>
+            <div style={{ color: `${GOLD}99`, fontSize: 12 }}>Zaizah Prestige Club</div>
           </div>
         </div>
 
@@ -258,10 +268,16 @@ export default function Login({ onRegister }: { onRegister: () => void }) {
           </div>
 
           {/* Register CTA */}
-          <button onClick={onRegister}
-            style={{ width: '100%', padding: '14px', borderRadius: 12, border: `2px solid ${GOLD}`, background: 'transparent', color: GOLD, fontSize: 14, fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s' }}>
-            Apply to become an affiliate →
-          </button>
+          {registrationOpen ? (
+            <button onClick={onRegister}
+              style={{ width: '100%', padding: '14px', borderRadius: 12, border: `2px solid ${GOLD}`, background: 'transparent', color: GOLD, fontSize: 14, fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s' }}>
+              Apply to become an affiliate →
+            </button>
+          ) : (
+            <div style={{ width: '100%', padding: '14px', borderRadius: 12, border: '2px solid #e2ddd4', background: '#f3f0ea', color: '#9a9284', fontSize: 14, fontWeight: 600, textAlign: 'center' }}>
+              Applications are closed at this time
+            </div>
+          )}
 
           {/* Trust */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: 28, marginTop: 24 }}>

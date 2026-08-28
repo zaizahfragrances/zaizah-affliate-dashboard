@@ -145,8 +145,8 @@ function Step1({ form, set, onNext }: any) {
           onChange={e => set('company', e.target.value)} />
       </Field>
 
-      <Field label="Website" required>
-        <input required style={iStyle} placeholder="https://" value={form.websiteUrl} onFocus={focusIn} onBlur={focusOut}
+      <Field label="Website">
+        <input style={iStyle} placeholder="https://" value={form.websiteUrl} onFocus={focusIn} onBlur={focusOut}
           onChange={e => set('websiteUrl', e.target.value)} />
       </Field>
 
@@ -385,7 +385,7 @@ function Step3({ form, set, onNext, onBack }: any) {
 /* ─────────────────────────────────────────
    STEP 4 — User Agreements
 ──────────────────────────────────────────*/
-const PRIVACY_POLICY = `Effective Date: 01/01/2025
+const PRIVACY_POLICY = `Effective Date: 29/08/2026
 
 Thank you for visiting the Zaizah Affiliate Program website. The Zaizah entity which you are contracting with under the Affiliate Program Terms ("Zaizah", "we", "us") is committed to protecting the privacy of your personally identifiable information. We provide this privacy policy ("Privacy Policy") in order to explain our online information practices and the choices you can make about the way your information is used at this site.
 
@@ -511,7 +511,7 @@ function LeftPanel() {
         </div>
         <div>
           <div style={{ color: '#fff', fontWeight: 700, fontSize: 17, lineHeight: 1.2 }}>Zaizah</div>
-          <div style={{ color: `${GOLD}88`, fontSize: 12 }}>Affiliate Portal</div>
+          <div style={{ color: `${GOLD}88`, fontSize: 12 }}>Zaizah Prestige Club</div>
         </div>
       </div>
 
@@ -590,16 +590,22 @@ export default function Register({ onLogin }: { onLogin: () => void }) {
         name, email: form.email, password: form.password,
         phone: form.phone, country: form.country,
         referralCode: form.referralCode || undefined,
-        motivation: [
-          `Company: ${form.company}`,
-          `Website: ${form.websiteUrl}`,
-          `Platform URL: ${form.promotionUrl}`,
-          `Popup traffic: ${form.popupTraffic}`,
-          `Paid ads: ${form.paidAds}`,
-          `Payout: ${form.payoutMethod} — ${form.accountDetail}`,
-          `Niche: ${form.niche}`,
-          `Strategy: ${form.motivation}`,
-        ].join(' | '),
+        motivation: form.motivation || undefined,
+        companyName: form.company || undefined,
+        websiteUrl: form.websiteUrl || undefined,
+        payoutMethod: form.payoutMethod || undefined,
+        accountDetail: form.accountDetail || undefined,
+        additionalDetails: {
+          address1: form.address1,
+          address2: form.address2 || undefined,
+          city: form.city,
+          state: form.state,
+          zipcode: form.zipcode,
+          promotionUrl: form.promotionUrl,
+          popupTraffic: form.popupTraffic,
+          paidAds: form.paidAds,
+          niche: form.niche,
+        },
       });
       setDone(true);
       setTimeout(() => login(form.email, form.password).catch(() => {}), 2000);

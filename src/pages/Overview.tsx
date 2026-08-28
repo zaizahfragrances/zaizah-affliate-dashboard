@@ -46,7 +46,7 @@ export default function Overview() {
   }, []);
 
   function copyLink() {
-    navigator.clipboard.writeText(affiliate?.referralLink ?? refSlug(affiliate?.referralCode ?? ''));
+    navigator.clipboard.writeText(refSlug(affiliate?.referralCode ?? ''));
     showToast('Referral link copied!');
   }
 

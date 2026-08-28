@@ -44,7 +44,7 @@ export default function TopBar() {
 
       {/* Page title */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1 }}>
-        <span style={{ fontWeight: 600, fontSize: 14, color: textColor }}>Affiliate Portal</span>
+        <span style={{ fontWeight: 600, fontSize: 14, color: textColor }}>Zaizah Prestige Club</span>
         <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: `${GOLD}22`, color: GOLD, letterSpacing: '0.05em' }}>BETA</span>
       </div>
 

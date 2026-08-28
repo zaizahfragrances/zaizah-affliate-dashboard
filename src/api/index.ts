@@ -4,6 +4,8 @@ export const affiliateApi = {
   getProfile: () => api.get('/affiliates/me').then(r => r.data),
   getStats: () => api.get('/affiliates/me/stats').then(r => r.data),
   getSubAffiliates: () => api.get('/affiliates/me/sub-affiliates').then(r => r.data),
+  inviteSubAffiliate: (data: { name: string; email: string; phone?: string; country?: string }) =>
+    api.post('/affiliates/me/sub-affiliates/invite', data).then(r => r.data),
   getMonthlySales: () => api.get('/affiliates/me/monthly-sales').then(r => r.data),
   getTiers: () => api.get('/affiliates/tiers').then(r => r.data),
 };
@@ -59,4 +61,8 @@ export const reportsApi = {
   getTrends: (days: number) => api.get(`/reports/trends?days=${days}`).then(r => r.data),
   getRawClicks: (page = 1) => api.get(`/reports/clicks?page=${page}`).then(r => r.data),
   getChannelStats: () => api.get('/reports/channel-stats').then(r => r.data),
+};
+
+export const publicApi = {
+  getRegistrationStatus: () => api.get('/public/registration-status').then(r => r.data as { open: boolean }),
 };
